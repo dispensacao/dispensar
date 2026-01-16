@@ -1,0 +1,1158 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Dispensação de Controlados + Orçamentos (58mm)</title>
+  <style>
+    :root{
+      --bg:#0b1220;
+      --card:#111a2e;
+      --muted:#8ea0c6;
+      --text:#eef3ff;
+      --line:rgba(255,255,255,.09);
+      --accent:#7c5cff;
+      --good:#22c55e;
+      --warn:#f59e0b;
+      --bad:#ef4444;
+      --shadow: 0 18px 40px rgba(0,0,0,.35);
+      --radius: 18px;
+      --radius-sm: 12px;
+    }
+
+    *{ box-sizing:border-box; }
+    html,body{ height:100%; }
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Noto Sans", "Liberation Sans", sans-serif;
+      background:
+        radial-gradient(1200px 600px at 10% -10%, rgba(124,92,255,.30), transparent 60%),
+        radial-gradient(900px 600px at 90% 0%, rgba(34,197,94,.18), transparent 55%),
+        linear-gradient(180deg, #070c18 0%, #0b1220 100%);
+      color:var(--text);
+    }
+
+    .wrap{
+      max-width: 1050px;
+      margin: 26px auto;
+      padding: 0 16px 40px;
+    }
+
+    header{
+      display:flex;
+      gap:14px;
+      align-items:center;
+      justify-content:space-between;
+      margin-bottom: 14px;
+    }
+    .brand{ display:flex; align-items:center; gap:12px; }
+    .logo{
+      width:44px; height:44px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(124,92,255,1), rgba(34,197,94,1));
+      box-shadow: 0 10px 30px rgba(124,92,255,.25);
+    }
+    .title h1{ margin:0; font-size: 18px; letter-spacing: .2px; }
+    .title p{ margin:2px 0 0; font-size: 12px; color: var(--muted); }
+
+    .top-actions{ display:flex; gap:10px; flex-wrap:wrap; justify-content:flex-end; }
+
+    .btn{
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.06);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 14px;
+      cursor:pointer;
+      font-weight: 650;
+      letter-spacing: .2px;
+      box-shadow: 0 10px 25px rgba(0,0,0,.20);
+      transition: transform .06s ease, background .15s ease, border-color .15s ease;
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      user-select:none;
+      white-space:nowrap;
+    }
+    .btn:hover{ background: rgba(255,255,255,.10); border-color: rgba(255,255,255,.14); }
+    .btn:active{ transform: translateY(1px); }
+    .btn.primary{
+      background: linear-gradient(135deg, rgba(124,92,255,1), rgba(124,92,255,.65));
+      border-color: rgba(124,92,255,.55);
+    }
+    .btn.good{
+      background: linear-gradient(135deg, rgba(34,197,94,1), rgba(34,197,94,.60));
+      border-color: rgba(34,197,94,.50);
+    }
+    .btn.ghost{ box-shadow:none; background: transparent; border-color: var(--line); }
+
+    .tabs{
+      display:flex;
+      gap:10px;
+      padding: 10px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(255,255,255,.03);
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+      flex-wrap:wrap;
+    }
+    .tab{
+      padding: 10px 12px;
+      border-radius: 14px;
+      cursor:pointer;
+      border: 1px solid transparent;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 13px;
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      user-select:none;
+    }
+    .tab.active{
+      color: var(--text);
+      background: rgba(255,255,255,.07);
+      border-color: rgba(255,255,255,.10);
+    }
+
+    .grid{ display:grid; gap: 14px; grid-template-columns: 1.2fr .8fr; }
+    @media (max-width: 980px){ .grid{ grid-template-columns: 1fr; } }
+
+    .card{
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.03);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .card-h{
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--line);
+      display:flex;
+      justify-content:space-between;
+      align-items:flex-start;
+      gap: 12px;
+    }
+    .card-h h2{ margin:0; font-size: 14px; letter-spacing: .2px; }
+    .card-h p{ margin:4px 0 0; color: var(--muted); font-size: 12px; line-height: 1.35; }
+    .pill{
+      font-size: 11px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      color: var(--muted);
+      background: rgba(0,0,0,.12);
+      white-space:nowrap;
+    }
+
+    .card-b{ padding: 14px 16px 16px; }
+
+    .section{
+      border: 1px dashed rgba(255,255,255,.12);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      margin-bottom: 12px;
+      background: rgba(0,0,0,.10);
+    }
+    .section h3{ margin: 0 0 8px; font-size: 13px; letter-spacing: .2px; }
+    .section .hint{ margin:0 0 10px; color: var(--muted); font-size: 12px; line-height: 1.35; }
+
+    .form{ display:grid; gap: 10px; grid-template-columns: repeat(12, 1fr); }
+    .field{ grid-column: span 6; display:flex; flex-direction:column; gap: 6px; }
+    .field.span-12{ grid-column: span 12; }
+    .field.span-8{ grid-column: span 8; }
+    .field.span-7{ grid-column: span 7; }
+    .field.span-6{ grid-column: span 6; }
+    .field.span-5{ grid-column: span 5; }
+    .field.span-4{ grid-column: span 4; }
+    .field.span-3{ grid-column: span 3; }
+    .field.span-2{ grid-column: span 2; }
+
+    label{ font-size: 11px; color: var(--muted); font-weight: 700; letter-spacing: .2px; }
+    input, select, textarea{
+      width:100%;
+      padding: 10px 11px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.05);
+      color: var(--text);
+      outline:none;
+      font-size: 13px;
+      transition: border-color .15s ease, background .15s ease;
+    }
+    input::placeholder, textarea::placeholder{ color: rgba(142,160,198,.55); }
+    input:focus, select:focus, textarea:focus{ border-color: rgba(124,92,255,.55); background: rgba(255,255,255,.07); }
+    textarea{ min-height: 72px; resize: vertical; }
+
+    .row-actions{ display:flex; gap:10px; flex-wrap:wrap; margin-top: 8px; }
+
+    .side{ position: sticky; top: 16px; align-self:start; }
+    @media (max-width: 980px){ .side{ position: static; } }
+
+    .kv{ display:grid; gap:10px; }
+    .kv .box{
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      background: rgba(0,0,0,.12);
+    }
+    .kv .box h4{ margin:0; font-size:12px; letter-spacing: .2px; color: var(--muted); }
+    .kv .box p{ margin:6px 0 0; font-size: 13px; line-height: 1.35; }
+    .small{ font-size: 12px; color: var(--muted); line-height: 1.45; margin: 8px 0 0; }
+    .divider{ height: 1px; background: var(--line); margin: 12px 0; }
+
+    .hide{ display:none !important; }
+
+    /* ======== PRINT (58mm) ======== */
+    @page { size: 58mm auto; margin: 0; }
+    .print-only{ display:none; }
+    @media print{
+      body{ background:#fff !important; color:#000 !important; }
+      .no-print{ display:none !important; }
+      .print-only{ display:block !important; }
+      .ticket{
+        width: 58mm;
+        padding: 3mm 2.5mm;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+        font-size: 10px;
+        line-height: 1.25;
+      }
+      .ticket h1{ font-size: 11px; margin: 0 0 4px; text-align:center; }
+      .ticket .center{ text-align:center; }
+      .ticket .muted{ color:#333; }
+      .ticket hr{ border:0; border-top: 1px dashed #000; margin: 6px 0; }
+      .ticket .k{ display:flex; justify-content:space-between; gap: 8px; }
+      .ticket .k span:first-child{ font-weight: 700; }
+      .ticket .block{ white-space: pre-wrap; }
+      .ticket .sig{ margin-top: 10px; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap no-print">
+    <header>
+      <div class="brand">
+        <div class="logo" aria-hidden="true"></div>
+        <div class="title">
+          <h1>Dispensação de medicamentos controlados</h1>
+          <p>Formulário + impressão em <b>58mm</b> (cupom) • Tudo em um único arquivo HTML</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button class="btn ghost" id="btnLoad">Carregar rascunho</button>
+        <button class="btn ghost" id="btnSave">Salvar rascunho</button>
+        <button class="btn ghost" id="btnClear">Limpar</button>
+      </div>
+    </header>
+
+    <div class="tabs" role="tablist">
+      <div class="tab active" role="tab" tabindex="0" data-tab="disp">🧾 Dispensação</div>
+      <div class="tab" role="tab" tabindex="0" data-tab="orc">💬 Orçamento</div>
+    </div>
+
+    <div class="grid">
+      <main>
+        <section class="card" id="tab-disp">
+          <div class="card-h">
+            <div>
+              <h2>Registro de dispensação</h2>
+              <p>Use para registrar e imprimir o comprovante da dispensação. Ajuste os campos conforme sua rotina (SNGPC/Portaria 344, etc.).</p>
+            </div>
+            <div class="pill">Impressão: 58mm</div>
+          </div>
+
+          <div class="card-b">
+            <div class="section">
+              <h3>1) Identificação da farmácia</h3>
+              <p class="hint">Esses dados aparecem no topo do cupom.</p>
+
+              <div class="form">
+                <div class="field span-8">
+                  <label for="f_fantasia">Nome fantasia</label>
+                  <input id="f_fantasia" placeholder="Ex.: Farmácia Central" />
+                </div>
+                <div class="field span-4">
+                  <label for="f_cnpj">CNPJ</label>
+                  <input id="f_cnpj" placeholder="00.000.000/0000-00" />
+                </div>
+                <div class="field span-8">
+                  <label for="f_endereco">Endereço</label>
+                  <input id="f_endereco" placeholder="Rua, número - bairro" />
+                </div>
+                <div class="field span-4">
+                  <label for="f_tel">Telefone</label>
+                  <input id="f_tel" placeholder="(00) 00000-0000" />
+                </div>
+                <div class="field span-3">
+                  <label for="f_cidade">Cidade</label>
+                  <input id="f_cidade" placeholder="Cidade" />
+                </div>
+                <div class="field span-2">
+                  <label for="f_uf">UF</label>
+                  <input id="f_uf" placeholder="UF" maxlength="2" />
+                </div>
+                <div class="field span-7">
+                  <label for="f_obs">Rodapé (opcional)</label>
+                  <input id="f_obs" placeholder="Ex.: Obrigado pela preferência" />
+                </div>
+              </div>
+            </div>
+
+            <div class="section">
+              <h3>2) Receita / Controle</h3>
+              <p class="hint">Se preferir, use “Observações” para registrar informações específicas do seu fluxo.</p>
+
+              <div class="form">
+                <div class="field span-4">
+                  <label for="c_tipo">Classe/Tipo</label>
+                  <select id="c_tipo">
+                    <option value="">Selecione…</option>
+                    <option>A1</option><option>A2</option><option>A3</option>
+                    <option>B1</option><option>B2</option>
+                    <option>C1</option><option>C2</option><option>C3</option><option>C4</option><option>C5</option>
+                    <option>Outros</option>
+                  </select>
+                </div>
+                <div class="field span-4">
+                  <label for="c_num">Nº da receita / Notificação</label>
+                  <input id="c_num" placeholder="Número" />
+                </div>
+                <div class="field span-4">
+                  <label for="c_emissao">Data de emissão</label>
+                  <input id="c_emissao" type="date" />
+                </div>
+
+                <div class="field span-6">
+                  <label for="c_prescritor">Prescritor</label>
+                  <input id="c_prescritor" placeholder="Nome do prescritor" />
+                </div>
+                <div class="field span-3">
+                  <label for="c_crm">CRM/UF</label>
+                  <input id="c_crm" placeholder="CRM 00000/UF" />
+                </div>
+                <div class="field span-3">
+                  <label for="c_uf_presc">UF do CRM</label>
+                  <input id="c_uf_presc" placeholder="UF" maxlength="2" />
+                </div>
+
+                <div class="field span-12">
+                  <label for="c_end_presc">Endereço do prescritor (opcional)</label>
+                  <input id="c_end_presc" placeholder="Endereço do prescritor (se necessário)" />
+                </div>
+              </div>
+            </div>
+
+            <div class="section">
+              <h3>3) Paciente / Comprador</h3>
+              <p class="hint">Preencha o comprador se for diferente do paciente.</p>
+
+              <div class="form">
+                <div class="field span-6">
+                  <label for="p_nome">Paciente</label>
+                  <input id="p_nome" placeholder="Nome do paciente" />
+                </div>
+                <div class="field span-3">
+                  <label for="p_doc">CPF/RG</label>
+                  <input id="p_doc" placeholder="Documento" />
+                </div>
+                <div class="field span-3">
+                  <label for="p_nasc">Data de nascimento</label>
+                  <input id="p_nasc" type="date" />
+                </div>
+
+                <div class="field span-6">
+                  <label for="b_nome">Comprador (se diferente)</label>
+                  <input id="b_nome" placeholder="Nome do comprador" />
+                </div>
+                <div class="field span-3">
+                  <label for="b_doc">CPF/RG do comprador</label>
+                  <input id="b_doc" placeholder="Documento" />
+                </div>
+                <div class="field span-3">
+                  <label for="b_tel">Telefone</label>
+                  <input id="b_tel" placeholder="(00) 00000-0000" />
+                </div>
+
+                <div class="field span-12">
+                  <label for="b_end">Endereço</label>
+                  <input id="b_end" placeholder="Endereço do paciente/comprador (se aplicável)" />
+                </div>
+              </div>
+            </div>
+
+<div class="section">
+  <h3>4.1-Medicamento dispensado</h3>
+  <p class="hint">Inclua lote(s) e quantidades por lote. (Use quantidades em unidades do seu controle: caixas, frascos, comprimidos, etc.)</p>
+
+  <div class="form">
+    <div class="field span-8">
+      <label for="m_nome">Medicamento</label>
+      <input id="m_nome" placeholder="Ex.: Clonazepam" />
+    </div>
+    <div class="field span-4">
+      <label for="m_apres">Concentração / apresentação</label>
+      <input id="m_apres" placeholder="Ex.: 2 mg/mL • 20 mL" />
+    </div>
+
+    <div class="field span-4">
+      <label for="m_qtd">Quantidade dispensada</label>
+      <input id="m_qtd" placeholder="Ex.: 1 frasco" />
+    </div>
+    <div class="field span-4">
+      <label for="m_lab">Laboratório</label>
+      <input id="m_lab" placeholder="Ex.: XYZ" />
+    </div>
+    <div class="field span-4">
+      <label for="m_venc">Validade (opcional)</label>
+      <input id="m_venc" placeholder="MM/AAAA" />
+    </div>
+
+    <div class="field span-12">
+      <label for="m_posologia">Orientação/posologia (opcional)</label>
+      <input id="m_posologia" placeholder="Ex.: Conforme prescrição" />
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="form">
+    <div class="field span-7">
+      <label for="l1">Lote 1</label>
+      <input id="l1" placeholder="Número do lote" />
+    </div>
+    <div class="field span-5">
+      <label for="q1">Qtd Lote 1</label>
+      <input id="q1" placeholder="Ex.: 1 cx" />
+    </div>
+
+    <div class="field span-7">
+      <label for="l2">Lote 2</label>
+      <input id="l2" placeholder="Número do lote" />
+    </div>
+    <div class="field span-5">
+      <label for="q2">Qtd Lote 2</label>
+      <input id="q2" placeholder="Ex.: 1 cx" />
+    </div>
+
+    <div class="field span-7">
+      <label for="l3">Lote 3</label>
+      <input id="l3" placeholder="Número do lote" />
+    </div>
+    <div class="field span-5">
+      <label for="q3">Qtd Lote 3</label>
+      <input id="q3" placeholder="Ex.: 1 cx" />
+    </div>
+
+    <div class="field span-7">
+      <label for="l4">Lote 4</label>
+      <input id="l4" placeholder="Número do lote" />
+    </div>
+    <div class="field span-5">
+      <label for="q4">Qtd Lote 4</label>
+      <input id="q4" placeholder="Ex.: 1 cx" />
+    </div>
+
+    <div class="field span-7">
+      <label for="l5">Lote 5</label>
+      <input id="l5" placeholder="Número do lote" />
+    </div>
+    <div class="field span-5">
+      <label for="q5">Qtd Lote 5</label>
+      <input id="q5" placeholder="Ex.: 1 cx" />
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <h3>4.2-Medicamento dispensado</h3>
+  <p class="hint">Inclua lote(s) e quantidades por lote. (Use quantidades em unidades do seu controle: caixas, frascos, comprimidos, etc.)</p>
+
+  <div class="form">
+    <div class="field span-8">
+      <label for="m2_nome">Medicamento</label>
+      <input id="m2_nome" placeholder="Ex.: Clonazepam" />
+    </div>
+    <div class="field span-4">
+      <label for="m2_apres">Concentração / apresentação</label>
+      <input id="m2_apres" placeholder="Ex.: 2 mg/mL • 20 mL" />
+    </div>
+
+    <div class="field span-4">
+      <label for="m2_qtd">Quantidade dispensada</label>
+      <input id="m2_qtd" placeholder="Ex.: 1 frasco" />
+    </div>
+    <div class="field span-4">
+      <label for="m2_lab">Laboratório</label>
+      <input id="m2_lab" placeholder="Ex.: XYZ" />
+    </div>
+    <div class="field span-4">
+      <label for="m2_venc">Validade (opcional)</label>
+      <input id="m2_venc" placeholder="MM/AAAA" />
+    </div>
+
+    <div class="field span-12">
+      <label for="m2_posologia">Orientação/posologia (opcional)</label>
+      <input id="m2_posologia" placeholder="Ex.: Conforme prescrição" />
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="form">
+    <div class="field span-7">
+      <label for="m2_l1">Lote 1</label>
+      <input id="m2_l1" placeholder="Número do lote" />
+    </div>
+    <div class="field span-5">
+      <label for="m2_q1">Qtd Lote 1</label>
+      <input id="m2_q1" placeholder="Ex.: 1 cx" />
+    </div>
+
+    <div class="field span-7">
+      <label for="m2_l2">Lote 2</label>
+      <input id="m2_l2" placeholder="Número do lote" />
+    </div>
+    <div class="field span-5">
+      <label for="m2_q2">Qtd Lote 2</label>
+      <input id="m2_q2" placeholder="Ex.: 1 cx" />
+    </div>
+
+    <div class="field span-7">
+      <label for="m2_l3">Lote 3</label>
+      <input id="m2_l3" placeholder="Número do lote" />
+    </div>
+    <div class="field span-5">
+      <label for="m2_q3">Qtd Lote 3</label>
+      <input id="m2_q3" placeholder="Ex.: 1 cx" />
+    </div>
+
+    <div class="field span-7">
+      <label for="m2_l4">Lote 4</label>
+      <input id="m2_l4" placeholder="Número do lote" />
+    </div>
+    <div class="field span-5">
+      <label for="m2_q4">Qtd Lote 4</label>
+      <input id="m2_q4" placeholder="Ex.: 1 cx" />
+    </div>
+
+    <div class="field span-7">
+      <label for="m2_l5">Lote 5</label>
+      <input id="m2_l5" placeholder="Número do lote" />
+    </div>
+    <div class="field span-5">
+      <label for="m2_q5">Qtd Lote 5</label>
+      <input id="m2_q5" placeholder="Ex.: 1 cx" />
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <h3>4.3-Medicamento dispensado</h3>
+  <p class="hint">Inclua lote(s) e quantidades por lote. (Use quantidades em unidades do seu controle: caixas, frascos, comprimidos, etc.)</p>
+
+  <div class="form">
+    <div class="field span-8">
+      <label for="m3_nome">Medicamento</label>
+      <input id="m3_nome" placeholder="Ex.: Clonazepam" />
+    </div>
+    <div class="field span-4">
+      <label for="m3_apres">Concentração / apresentação</label>
+      <input id="m3_apres" placeholder="Ex.: 2 mg/mL • 20 mL" />
+    </div>
+
+    <div class="field span-4">
+      <label for="m3_qtd">Quantidade dispensada</label>
+      <input id="m3_qtd" placeholder="Ex.: 1 frasco" />
+    </div>
+    <div class="field span-4">
+      <label for="m3_lab">Laboratório</label>
+      <input id="m3_lab" placeholder="Ex.: XYZ" />
+    </div>
+    <div class="field span-4">
+      <label for="m3_venc">Validade (opcional)</label>
+      <input id="m3_venc" placeholder="MM/AAAA" />
+    </div>
+
+    <div class="field span-12">
+      <label for="m3_posologia">Orientação/posologia (opcional)</label>
+      <input id="m3_posologia" placeholder="Ex.: Conforme prescrição" />
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="form">
+    <div class="field span-7">
+      <label for="m3_l1">Lote 1</label>
+      <input id="m3_l1" placeholder="Número do lote" />
+    </div>
+    <div class="field span-5">
+      <label for="m3_q1">Qtd Lote 1</label>
+      <input id="m3_q1" placeholder="Ex.: 1 cx" />
+    </div>
+
+    <div class="field span-7">
+      <label for="m3_l2">Lote 2</label>
+      <input id="m3_l2" placeholder="Número do lote" />
+    </div>
+    <div class="field span-5">
+      <label for="m3_q2">Qtd Lote 2</label>
+      <input id="m3_q2" placeholder="Ex.: 1 cx" />
+    </div>
+
+    <div class="field span-7">
+      <label for="m3_l3">Lote 3</label>
+      <input id="m3_l3" placeholder="Número do lote" />
+    </div>
+    <div class="field span-5">
+      <label for="m3_q3">Qtd Lote 3</label>
+      <input id="m3_q3" placeholder="Ex.: 1 cx" />
+    </div>
+
+    <div class="field span-7">
+      <label for="m3_l4">Lote 4</label>
+      <input id="m3_l4" placeholder="Número do lote" />
+    </div>
+    <div class="field span-5">
+      <label for="m3_q4">Qtd Lote 4</label>
+      <input id="m3_q4" placeholder="Ex.: 1 cx" />
+    </div>
+
+    <div class="field span-7">
+      <label for="m3_l5">Lote 5</label>
+      <input id="m3_l5" placeholder="Número do lote" />
+    </div>
+    <div class="field span-5">
+      <label for="m3_q5">Qtd Lote 5</label>
+      <input id="m3_q5" placeholder="Ex.: 1 cx" />
+    </div>
+  </div>
+</div>
+
+            <div class="section">
+              <h3>5) Responsáveis e observações</h3>
+              <div class="form">
+                <div class="field span-6">
+                  <label for="r_atendente">Atendente</label>
+                  <input id="r_atendente" placeholder="Nome do atendente" />
+                </div>
+                <div class="field span-6">
+                  <label for="r_farmaceutico">Farmacêutico</label>
+                  <input id="r_farmaceutico" placeholder="Nome do farmacêutico" />
+                </div>
+                <div class="field span-4">
+                  <label for="r_crf">CRF/UF</label>
+                  <input id="r_crf" placeholder="CRF 00000/UF" />
+                </div>
+                <div class="field span-4">
+                  <label for="r_data">Data/Hora da dispensação</label>
+                  <input id="r_data" type="datetime-local" />
+                </div>
+                <div class="field span-4">
+                  <label for="r_ref">Nº interno (opcional)</label>
+                  <input id="r_ref" placeholder="Ex.: 2026-000123" />
+                </div>
+                <div class="field span-12">
+                  <label for="r_obs">Observações</label>
+                  <textarea id="r_obs" placeholder="Ex.: Conferido documento, retida via, etc."></textarea>
+                </div>
+              </div>
+
+              <div class="row-actions">
+                <button class="btn primary" id="btnPrintDisp">Imprimir dispensação (58mm)</button>
+                <button class="btn ghost" id="btnPreviewDisp">Pré-visualizar</button>
+              </div>
+              <p class="small">Dica: preencha <b>Data/Hora</b> automaticamente no botão “Pré-visualizar” se estiver vazio.</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="card hide" id="tab-orc">
+          <div class="card-h">
+            <div>
+              <h2>Orçamento</h2>
+              <p>Digite o nome do produto e, logo abaixo, o preço. Até <b>10 itens</b>. Imprima em 58mm.</p>
+            </div>
+            <div class="pill">Impressão: 58mm</div>
+          </div>
+
+          <div class="card-b">
+            <div class="section">
+              <h3>1) Dados do orçamento</h3>
+              <div class="form">
+                <div class="field span-6">
+                  <label for="o_cliente">Cliente (opcional)</label>
+                  <input id="o_cliente" placeholder="Nome do cliente" />
+                </div>
+                <div class="field span-3">
+                  <label for="o_data">Data</label>
+                  <input id="o_data" type="date" />
+                </div>
+                <div class="field span-3">
+                  <label for="o_vendedor">Vendedor (opcional)</label>
+                  <input id="o_vendedor" placeholder="Nome" />
+                </div>
+                <div class="field span-12">
+                  <label for="o_obs">Observações (opcional)</label>
+                  <input id="o_obs" placeholder="Ex.: validade do orçamento 24h, condição de pagamento, etc." />
+                </div>
+              </div>
+            </div>
+
+            <div class="section">
+              <h3>2) Itens (até 10)</h3>
+              <p class="hint">Preço aceita “10,90”, “10.90” ou “R$ 10,90”. O total soma automaticamente.</p>
+
+              <div class="form" id="orc-items"></div>
+
+              <div class="row-actions">
+                <button class="btn good" id="btnPrintOrc">Imprimir orçamento (58mm)</button>
+                <button class="btn ghost" id="btnPreviewOrc">Pré-visualizar</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <aside class="side">
+        <div class="card">
+          <div class="card-h">
+            <div>
+              <h2>Resumo rápido</h2>
+              <p>Confirme antes de imprimir.</p>
+            </div>
+            <div class="pill" id="pillMode">Dispensação</div>
+          </div>
+          <div class="card-b kv">
+            <div class="box">
+              <h4>Medicamento</h4>
+              <p id="s_med">—</p>
+            </div>
+            <div class="box">
+              <h4>Paciente</h4>
+              <p id="s_pac">—</p>
+            </div>
+            <div class="box">
+              <h4>Receita / Controle</h4>
+              <p id="s_rec">—</p>
+            </div>
+            <div class="box">
+              <h4>Total do orçamento</h4>
+              <p id="s_total">—</p>
+            </div>
+            <div class="divider"></div>
+            <p class="small">
+              <b>Observação:</b> este arquivo é um <i>modelo</i> de formulário e cupom. Ajuste os campos e o texto conforme as regras internas e exigências locais do seu processo de dispensação.
+            </p>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <div class="print-only">
+    <div class="ticket" id="ticket"></div>
+  </div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const qsa = (sel) => Array.from(document.querySelectorAll(sel));
+
+    const fmtDateTimeBR = (dt) => {
+      if(!dt) return "";
+      const d = new Date(dt);
+      if (isNaN(d)) return "";
+      return d.toLocaleString('pt-BR');
+    };
+
+    const safe = (v) => (v ?? "").toString().trim();
+
+    const moneyToNumber = (v) => {
+      const s = safe(v)
+        .replace(/R\$\s?/gi,'')
+        .replace(/\./g,'')
+        .replace(/\s/g,'')
+        .replace(',', '.')
+        .replace(/[^0-9.]/g,'');
+      const n = parseFloat(s);
+      return isNaN(n) ? 0 : n;
+    };
+
+    const fmtBRL = (n) => {
+      try{ return n.toLocaleString('pt-BR', { style:'currency', currency:'BRL' }); }
+      catch(e){ return 'R$ ' + (Math.round(n*100)/100).toFixed(2).replace('.', ','); }
+    };
+
+    const genRef = () => {
+      const d = new Date();
+      const pad = (x) => String(x).padStart(2,'0');
+      const y = d.getFullYear();
+      const m = pad(d.getMonth()+1);
+      const day = pad(d.getDate());
+      const h = pad(d.getHours());
+      const mi = pad(d.getMinutes());
+      const rnd = Math.floor(Math.random()*900+100);
+      return `${y}${m}${day}-${h}${mi}-${rnd}`;
+    };
+
+    const setTab = (tab) => {
+      qsa('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
+      $('tab-disp').classList.toggle('hide', tab !== 'disp');
+      $('tab-orc').classList.toggle('hide', tab !== 'orc');
+      $('pillMode').textContent = tab === 'disp' ? 'Dispensação' : 'Orçamento';
+      updateSummary();
+    };
+
+    qsa('.tab').forEach(t => {
+      t.addEventListener('click', () => setTab(t.dataset.tab));
+      t.addEventListener('keydown', (e) => {
+        if(e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setTab(t.dataset.tab); }
+      });
+    });
+
+    const buildOrcItems = () => {
+      const host = $('orc-items');
+      host.innerHTML = '';
+      for(let i=1;i<=10;i++){
+        const nameId = `oi_nome_${i}`;
+        const priceId = `oi_preco_${i}`;
+        const wrap1 = document.createElement('div');
+        wrap1.className = 'field span-8';
+        wrap1.innerHTML = `<label for="${nameId}">Produto ${i}</label><input id="${nameId}" placeholder="Nome do produto" />`;
+        const wrap2 = document.createElement('div');
+        wrap2.className = 'field span-4';
+        wrap2.innerHTML = `<label for="${priceId}">Preço ${i}</label><input id="${priceId}" placeholder="R$ 0,00" inputmode="decimal" />`;
+        host.appendChild(wrap1);
+        host.appendChild(wrap2);
+      }
+    };
+    buildOrcItems();
+
+    const setDefaults = () => {
+      const today = new Date();
+      const iso = (d) => d.toISOString().slice(0,10);
+
+      if(!$('c_emissao').value) $('c_emissao').value = iso(today);
+      if(!$('o_data').value) $('o_data').value = iso(today);
+
+      if(!$('r_data').value){
+        const pad = (x) => String(x).padStart(2,'0');
+        const y = today.getFullYear();
+        const m = pad(today.getMonth()+1);
+        const day = pad(today.getDate());
+        const h = pad(today.getHours());
+        const mi = pad(today.getMinutes());
+        $('r_data').value = `${y}-${m}-${day}T${h}:${mi}`;
+      }
+
+      if(!$('r_ref').value) $('r_ref').value = genRef();
+    };
+
+    const getDispData = () => ({
+      farmacia: {
+        fantasia: safe($('f_fantasia').value),
+        cnpj: safe($('f_cnpj').value),
+        endereco: safe($('f_endereco').value),
+        tel: safe($('f_tel').value),
+        cidade: safe($('f_cidade').value),
+        uf: safe($('f_uf').value),
+        rodape: safe($('f_obs').value),
+      },
+      controle: {
+        tipo: safe($('c_tipo').value),
+        numero: safe($('c_num').value),
+        emissao: safe($('c_emissao').value),
+        prescritor: safe($('c_prescritor').value),
+        crm: safe($('c_crm').value),
+        ufcrm: safe($('c_uf_presc').value),
+        end: safe($('c_end_presc').value),
+      },
+      paciente: {
+        nome: safe($('p_nome').value),
+        doc: safe($('p_doc').value),
+        nasc: safe($('p_nasc').value),
+      },
+      comprador: {
+        nome: safe($('b_nome').value),
+        doc: safe($('b_doc').value),
+        tel: safe($('b_tel').value),
+        end: safe($('b_end').value),
+      },
+
+      med: {
+        nome: safe($('m_nome').value),
+        apres: safe($('m_apres').value),
+        qtd: safe($('m_qtd').value),
+        lab: safe($('m_lab').value),
+        venc: safe($('m_venc').value),
+        posologia: safe($('m_posologia').value),
+      },
+      lotes: [
+        { lote: safe($('l1').value), qtd: safe($('q1').value) },
+        { lote: safe($('l2').value), qtd: safe($('q2').value) },
+        { lote: safe($('l3').value), qtd: safe($('q3').value) },
+        { lote: safe($('l4').value), qtd: safe($('q4').value) },
+        { lote: safe($('l5').value), qtd: safe($('q5').value) },
+      ].filter(x => x.lote || x.qtd),
+
+      med2: {
+        nome: safe($('m2_nome').value),
+        apres: safe($('m2_apres').value),
+        qtd: safe($('m2_qtd').value),
+        lab: safe($('m2_lab').value),
+        venc: safe($('m2_venc').value),
+        posologia: safe($('m2_posologia').value),
+      },
+      lotes2: [
+        { lote: safe($('m2_l1').value), qtd: safe($('m2_q1').value) },
+        { lote: safe($('m2_l2').value), qtd: safe($('m2_q2').value) },
+        { lote: safe($('m2_l3').value), qtd: safe($('m2_q3').value) },
+        { lote: safe($('m2_l4').value), qtd: safe($('m2_q4').value) },
+        { lote: safe($('m2_l5').value), qtd: safe($('m2_q5').value) },
+      ].filter(x => x.lote || x.qtd),
+
+      med3: {
+        nome: safe($('m3_nome').value),
+        apres: safe($('m3_apres').value),
+        qtd: safe($('m3_qtd').value),
+        lab: safe($('m3_lab').value),
+        venc: safe($('m3_venc').value),
+        posologia: safe($('m3_posologia').value),
+      },
+      lotes3: [
+        { lote: safe($('m3_l1').value), qtd: safe($('m3_q1').value) },
+        { lote: safe($('m3_l2').value), qtd: safe($('m3_q2').value) },
+        { lote: safe($('m3_l3').value), qtd: safe($('m3_q3').value) },
+        { lote: safe($('m3_l4').value), qtd: safe($('m3_q4').value) },
+        { lote: safe($('m3_l5').value), qtd: safe($('m3_q5').value) },
+      ].filter(x => x.lote || x.qtd),
+      
+      resp: {
+        atendente: safe($('r_atendente').value),
+        farmaceutico: safe($('r_farmaceutico').value),
+        crf: safe($('r_crf').value),
+        data: safe($('r_data').value),
+        ref: safe($('r_ref').value),
+        obs: safe($('r_obs').value),
+      }
+    });
+
+    const getOrcData = () => {
+      let items = [];
+      for(let i=1;i<=10;i++){
+        const nome = safe($(`oi_nome_${i}`).value);
+        const precoTxt = safe($(`oi_preco_${i}`).value);
+        const preco = moneyToNumber(precoTxt);
+        if(nome || precoTxt) items.push({ nome, precoTxt, preco });
+      }
+      const total = items.reduce((s,it)=> s + (it.preco || 0), 0);
+      return {
+        cliente: safe($('o_cliente').value),
+        data: safe($('o_data').value),
+        vendedor: safe($('o_vendedor').value),
+        obs: safe($('o_obs').value),
+        items,
+        total
+      };
+    };
+
+    const updateSummary = () => {
+      const d = getDispData();
+      const o = getOrcData();
+            const mPick = [d.med, d.med2, d.med3].find(x => x && (x.nome || x.apres || x.qtd || x.lab || x.venc || x.posologia));
+      $('s_med').textContent = mPick && (mPick.nome || mPick.apres || mPick.qtd)
+        ? `${mPick.nome || '—'}${mPick.apres ? ' • ' + mPick.apres : ''} (${mPick.qtd || 'qtd.'})`
+        : '—';
+      $('s_pac').textContent = d.paciente.nome ? `${d.paciente.nome}${d.paciente.doc ? ' • ' + d.paciente.doc : ''}` : '—';
+      const rec = [];
+      if(d.controle.tipo) rec.push(`Tipo ${d.controle.tipo}`);
+      if(d.controle.numero) rec.push(`Nº ${d.controle.numero}`);
+      if(d.controle.prescritor) rec.push(`Prescritor: ${d.controle.prescritor}`);
+      $('s_rec').textContent = rec.length ? rec.join(' • ') : '—';
+      $('s_total').textContent = o.total > 0 ? fmtBRL(o.total) : '—';
+    };
+
+    document.addEventListener('input', (e) => {
+      if(e.target && e.target.id && e.target.id.startsWith('oi_preco_')){
+        const v = e.target.value;
+        e.target.value = v.replace(/R\$\s*R\$/gi,'R$');
+      }
+      updateSummary();
+    });
+
+    const STORAGE_KEY = 'controlados_58mm_v1';
+    const collectAll = () => {
+      const allInputs = qsa('input, select, textarea');
+      const obj = {};
+      allInputs.forEach(el => obj[el.id] = el.value);
+      return obj;
+    };
+    const applyAll = (obj) => {
+      if(!obj) return;
+      const allInputs = qsa('input, select, textarea');
+      allInputs.forEach(el => { if(obj.hasOwnProperty(el.id)) el.value = obj[el.id]; });
+      updateSummary();
+    };
+
+    $('btnSave').addEventListener('click', () => {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(collectAll()));
+      alert('Rascunho salvo neste navegador.');
+    });
+    $('btnLoad').addEventListener('click', () => {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if(!raw) return alert('Nenhum rascunho encontrado neste navegador.');
+      try{ applyAll(JSON.parse(raw)); alert('Rascunho carregado.'); }
+      catch(e){ alert('Não foi possível carregar o rascunho.'); }
+    });
+    $('btnClear').addEventListener('click', () => {
+      if(!confirm('Limpar todos os campos?')) return;
+      qsa('input, select, textarea').forEach(el => el.value = '');
+      buildOrcItems();
+      setDefaults();
+      updateSummary();
+    });
+
+    const buildDispTicket = () => {
+      setDefaults();
+      const d = getDispData();
+      const now = new Date();
+
+      const headerLines = [
+        safe(d.farmacia.fantasia).toUpperCase(),
+        d.farmacia.cnpj ? `CNPJ: ${d.farmacia.cnpj}` : '',
+        [d.farmacia.endereco, [d.farmacia.cidade, d.farmacia.uf].filter(Boolean).join('/')].filter(Boolean).join(' - '),
+        d.farmacia.tel ? `Tel: ${d.farmacia.tel}` : ''
+      ].filter(Boolean);      const lotesToText = (lotes) => (lotes && lotes.length)
+        ? lotes.map((x,idx)=> `Lote ${idx+1}: ${x.lote || '-'}${x.qtd ? ' | Qtd: ' + x.qtd : ''}`).join('<br>')
+        : '—';
+
+      const parts = [];
+      parts.push(`<h1>DISPENSAÇÃO - CONTROLADOS</h1>`);
+      parts.push(`<div class="center muted">${headerLines.join('<br>')}</div>`);
+      parts.push(`<hr>`);
+      parts.push(`<div class="k"><span>Ref.</span><span>${d.resp.ref || ''}</span></div>`);
+      parts.push(`<div class="k"><span>Data</span><span>${fmtDateTimeBR(d.resp.data) || now.toLocaleString('pt-BR')}</span></div>`);
+      parts.push(`<hr>`);
+
+      parts.push(`<div class="k"><span>Tipo</span><span>${d.controle.tipo || '—'}</span></div>`);
+      parts.push(`<div class="k"><span>Receita</span><span>${d.controle.numero || '—'}</span></div>`);
+      if(d.controle.emissao) parts.push(`<div class="k"><span>Emissão</span><span>${d.controle.emissao.split('-').reverse().join('/')}</span></div>`);
+      parts.push(`<div class="block"><b>Prescritor:</b> ${d.controle.prescritor || '—'}${d.controle.crm ? ' • ' + d.controle.crm : ''}</div>`);
+      parts.push(`<hr>`);
+
+      parts.push(`<div class="block"><b>Paciente:</b> ${d.paciente.nome || '—'}${d.paciente.doc ? ' • ' + d.paciente.doc : ''}</div>`);
+      if(d.paciente.nasc) parts.push(`<div class="block"><b>Nasc.:</b> ${d.paciente.nasc.split('-').reverse().join('/')}</div>`);
+      if(d.comprador.nome) parts.push(`<div class="block"><b>Comprador:</b> ${d.comprador.nome}${d.comprador.doc ? ' • ' + d.comprador.doc : ''}</div>`);
+      if(d.comprador.tel) parts.push(`<div class="block"><b>Tel:</b> ${d.comprador.tel}</div>`);
+      if(d.comprador.end) parts.push(`<div class="block"><b>Endereço:</b> ${d.comprador.end}</div>`);
+      parts.push(`<hr>`);
+      const meds = [
+        { label: 'Medicamento 1', med: d.med,  lotes: d.lotes  },
+        { label: 'Medicamento 2', med: d.med2, lotes: d.lotes2 },
+        { label: 'Medicamento 3', med: d.med3, lotes: d.lotes3 },
+      ];
+
+      const hasAnyMed = (m, lotes) =>
+        (m && (m.nome || m.apres || m.qtd || m.lab || m.venc || m.posologia)) ||
+        (lotes && lotes.length);
+
+      const medsFilled = meds.filter(x => hasAnyMed(x.med, x.lotes));
+
+      if(!medsFilled.length){
+        parts.push(`<div class="block"><b>Medicamento:</b> —</div>`);
+        parts.push(`<div class="block"><b>Lotes:</b>
+—</div>`);
+      }else{
+        medsFilled.forEach((item, idx) => {
+          const mm = item.med || {};
+          parts.push(`<div class="block"><b>${item.label}:</b> ${mm.nome || '—'}</div>`);
+          if(mm.apres) parts.push(`<div class="block"><b>Apres.:</b> ${mm.apres}</div>`);
+          if(mm.qtd) parts.push(`<div class="block"><b>Qtd:</b> ${mm.qtd}</div>`);
+          if(mm.lab) parts.push(`<div class="block"><b>Lab.:</b> ${mm.lab}</div>`);
+          if(mm.venc) parts.push(`<div class="block"><b>Validade:</b> ${mm.venc}</div>`);
+          if(mm.posologia) parts.push(`<div class="block"><b>Orientação:</b> ${mm.posologia}</div>`);
+          parts.push(`<div class="block"><b>Lotes:</b>
+${lotesToText(item.lotes)}</div>`);
+          if(idx !== medsFilled.length - 1) parts.push(`<div style="height:4px;"></div>`);
+        });
+      }
+      parts.push(`<hr>`);
+parts.push(`<div class="block"><b>Atendente:</b> ${d.resp.atendente || '—'}</div>`);
+      parts.push(`<div class="block"><b>Farmacêutico:</b> ${d.resp.farmaceutico || '—'}${d.resp.crf ? ' • ' + d.resp.crf : ''}</div>`);
+      if(d.resp.obs) parts.push(`<div class="block"><b>Obs.:</b> ${d.resp.obs}</div>`);
+      parts.push(`<div class="sig">Assinatura: _______________________</div>`);
+      if(d.farmacia.rodape) parts.push(`<hr><div class="center muted">${d.farmacia.rodape}</div>`);
+      parts.push(`<div class="center muted" style="margin-top:6px;">Impresso em ${now.toLocaleString('pt-BR')}</div>`);
+
+      return `<div class="ticket">${parts.join('')}</div>`;
+    };
+
+    const buildOrcTicket = () => {
+      setDefaults();
+      const o = getOrcData();
+      const d = getDispData();
+      const now = new Date();
+
+      const headerLines = [
+        safe(d.farmacia.fantasia).toUpperCase(),
+        d.farmacia.cnpj ? `CNPJ: ${d.farmacia.cnpj}` : '',
+        [d.farmacia.endereco, [d.farmacia.cidade, d.farmacia.uf].filter(Boolean).join('/')].filter(Boolean).join(' - '),
+        d.farmacia.tel ? `Tel: ${d.farmacia.tel}` : ''
+      ].filter(Boolean);
+
+      const items = o.items.length ? o.items : [];
+      const total = items.reduce((s,it)=> s + (it.preco || 0), 0);
+
+      const parts = [];
+      parts.push(`<h1>ORÇAMENTO</h1>`);
+      parts.push(`<div class="center muted">${headerLines.join('<br>')}</div>`);
+      parts.push(`<hr>`);
+      parts.push(`<div class="k"><span>Data</span><span>${o.data ? o.data.split('-').reverse().join('/') : now.toLocaleDateString('pt-BR')}</span></div>`);
+      if(o.cliente) parts.push(`<div class="block"><b>Cliente:</b> ${o.cliente}</div>`);
+      if(o.vendedor) parts.push(`<div class="block"><b>Vendedor:</b> ${o.vendedor}</div>`);
+      parts.push(`<hr>`);
+
+      if(!items.length){
+        parts.push(`<div class="center muted">Nenhum item informado.</div>`);
+      }else{
+        items.slice(0,10).forEach((it, idx) => {
+          const price = it.precoTxt ? fmtBRL(it.preco || 0) : '';
+          const name = it.nome || `Item ${idx+1}`;
+          parts.push(`<div class="block"><b>${name}</b></div>`);
+          parts.push(`<div class="block">${price || '—'}</div>`);
+          if(idx !== items.length-1) parts.push(`<div style="height:4px;"></div>`);
+        });
+        parts.push(`<hr>`);
+        parts.push(`<div class="k"><span>TOTAL</span><span>${fmtBRL(total)}</span></div>`);
+      }
+
+      if(o.obs) parts.push(`<hr><div class="block"><b>Obs.:</b> ${o.obs}</div>`);
+      if(d.farmacia.rodape) parts.push(`<hr><div class="center muted">${d.farmacia.rodape}</div>`);
+      parts.push(`<div class="center muted" style="margin-top:6px;">Impresso em ${now.toLocaleString('pt-BR')}</div>`);
+
+      return `<div class="ticket">${parts.join('')}</div>`;
+    };
+
+    const printHtml = (html) => { $('ticket').innerHTML = html; window.print(); };
+
+    const preview = (html) => {
+      const w = window.open('', '_blank', 'width=380,height=650');
+      if(!w) return alert('Popup bloqueado pelo navegador.');
+      w.document.open();
+      w.document.write(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>Pré-visualização</title><style>@page { size: 58mm auto; margin: 0; }body{ margin:0; background:#f4f4f5; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial; }.wrap{ display:flex; justify-content:center; padding: 18px; }.paper{ background:#fff; box-shadow: 0 14px 40px rgba(0,0,0,.25); border-radius: 14px; padding: 10px; }.ticket{ width: 58mm; padding: 3mm 2.5mm; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; font-size: 10px; line-height: 1.25; color:#000; }.ticket h1{ font-size: 11px; margin:0 0 4px; text-align:center; }.ticket .center{ text-align:center; }.ticket .muted{ color:#333; }.ticket hr{ border:0; border-top:1px dashed #000; margin:6px 0; }.ticket .k{ display:flex; justify-content:space-between; gap:8px; }.ticket .k span:first-child{ font-weight:700; }.ticket .block{ white-space: pre-wrap; }.ticket .sig{ margin-top: 10px; }.actions{ display:flex; gap:10px; justify-content:center; padding: 12px 0 4px; }button{ border:0; cursor:pointer; background:#111827; color:#fff; border-radius: 12px; padding: 10px 12px; font-weight: 700; }</style></head><body><div class="wrap"><div><div class="paper">${html}</div><div class="actions"><button onclick="window.print()">Imprimir</button><button onclick="window.close()">Fechar</button></div></div></div></body></html>`);
+      w.document.close();
+    };
+
+    $('btnPrintDisp').addEventListener('click', () => printHtml(buildDispTicket()));
+    $('btnPreviewDisp').addEventListener('click', () => preview(buildDispTicket()));
+
+    $('btnPrintOrc').addEventListener('click', () => printHtml(buildOrcTicket()));
+    $('btnPreviewOrc').addEventListener('click', () => preview(buildOrcTicket()));
+
+    setDefaults();
+    updateSummary();
+  </script>
+</body>
+</html>
